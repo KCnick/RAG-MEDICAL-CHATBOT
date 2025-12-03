@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: medicalrag-app
+  labels:
+    app: medicalrag
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: medicalrag
+  template:
+    metadata:
+      labels:
+        app: medicalrag
+    spec:
+      containers:
+        - name: medicalrag-container
+          image: medicalrag-app:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8501
+          envFrom:
+            - secretRef:
+                name: llmops-secrets
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: medicalrag-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: medicalrag
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8501
